@@ -144,7 +144,7 @@ function CheckoutConfirmation({ confirmation, onExplore }) {
 }
 
 export default function CheckoutPage() {
-  const { basketItems, demoCustomLines = {}, foodList = [], clearBasket } = useContext(StoreContext);
+  const { basketItems, demoCustomLines = {}, foodList = [], clearBasket, clearComparisonPicks } = useContext(StoreContext);
   const navigate = useNavigate();
   const summary = buildBasketSummary(foodList, basketItems, demoCustomLines);
   const [details, setDetails] = useState(DEFAULT_DETAILS);
@@ -199,6 +199,7 @@ export default function CheckoutPage() {
     processingTimer.current = window.setTimeout(() => {
       setConfirmation(completedOrder);
       clearBasket();
+      clearComparisonPicks();
       setProcessing(false);
       window.scrollTo?.({ top: 0, behavior: "instant" });
     }, 4000);

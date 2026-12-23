@@ -78,7 +78,7 @@ function IngredientSection({ label, values, itemID, expandable = false, expanded
   );
 }
 
-const ComparisonTable = ({ items = [], onSelectWinner, onCustomiseDish }) => {
+const ComparisonTable = ({ items = [], onSelectWinner, onCustomiseDish, onClearShowdown, onUndoClear, onChooseDishes }) => {
   const { addToBasket, showBasketToast } = useContext(StoreContext);
   const [expandedIngredients, setExpandedIngredients] = useState({});
 
@@ -109,7 +109,13 @@ const ComparisonTable = ({ items = [], onSelectWinner, onCustomiseDish }) => {
 
   const winnerItems = (ids) => items.filter((item) => ids.includes(item.itemID));
 
-  if (!items.length) return <div className="pk-showdown-empty">No dishes selected for comparison.</div>;
+  if (!items.length) return <section className="pk-showdown pk-showdown-empty" aria-label="The showdown">
+    <div className="pk-showdown-empty-star" aria-hidden="true">✦</div>
+    <h1>Nothing on the table yet.</h1>
+    <p>Choose a couple of dishes to compare, then come back here.</p>
+    <button type="button" className="pk-showdown-empty-choose" onClick={onChooseDishes}>Choose dishes to compare</button>
+    {onUndoClear && <button type="button" className="pk-showdown-undo" onClick={onUndoClear}>Undo clear</button>}
+  </section>;
 
   return (
     <section className="pk-showdown" aria-labelledby="pk-showdown-heading">
@@ -117,7 +123,13 @@ const ComparisonTable = ({ items = [], onSelectWinner, onCustomiseDish }) => {
         <h1 id="pk-showdown-heading">The showdown</h1>
         <div className="pk-showdown-heading-row">
           <p>{items.length} dishes side by side · Your picks, your decision</p>
-          <button type="button" className="pk-showdown-add-all" onClick={addAllToBasket}>+ Add all to basket</button>
+          <div className="pk-showdown-toolbar">
+            <button type="button" className="pk-showdown-clear" onClick={onClearShowdown}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+              Clear showdown
+            </button>
+            <button type="button" className="pk-showdown-add-all" onClick={addAllToBasket}>+ Add all to basket</button>
+          </div>
         </div>
         <div className="pk-showdown-insights" role="region" aria-label="At a glance">
           <h2 className="pk-showdown-insights-heading">

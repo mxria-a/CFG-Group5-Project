@@ -37,7 +37,11 @@ export const StoreContextProvider = ({ children }) => {
   useEffect(() => {
     const fetchFood = async () => {
       try {
-        const response = await fetch("https://cfg-group5-backend.onrender.com/comparison-table-items");
+        const response = await fetch(
+          process.env.NODE_ENV === "development"
+            ? "http://localhost:3001/comparison-table-items"
+            : "https://cfg-group5-backend.onrender.com/comparison-table-items"
+        );
         if (!response.ok) throw new Error("Failed to fetch food");
         const data = await response.json();
         setFoodList(data);
@@ -133,6 +137,13 @@ export const StoreContextProvider = ({ children }) => {
   const clearBasket = () => {
     setBasketItems({});
     setDemoCustomLines({});
+    setBasketToast(null);
+  };
+
+  // Only completed checkout (or explicit Clear Showdown) resets comparison picks.
+  const clearComparisonPicks = () => {
+    setComparisonItems([]);
+    try { window.sessionStorage.removeItem(COMPARISON_KEY); } catch { /* optional storage */ }
   };
 
   // Get total basket amount
@@ -153,6 +164,7 @@ export const StoreContextProvider = ({ children }) => {
   const contextValue = {
     comparisonItems,
     setComparisonItems,
+    clearComparisonPicks,
     foodList,
     basketToast,
     showBasketToast,

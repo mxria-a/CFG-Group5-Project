@@ -1,7 +1,10 @@
 import { getDishCategory } from "./menuDiscovery";
 import { getStartingPrice } from "./itemStartingPrice";
 
-const API_BASE = "https://cfg-group5-backend.onrender.com";
+
+const API_BASE = process.env.NODE_ENV === "development"
+  ? "http://localhost:3001"
+  : "https://cfg-group5-backend.onrender.com";
 const sizePriceRequests = new Map();
 
 const hasValidPrice = (value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;

@@ -63,15 +63,47 @@ function ConfirmRemove({ line, onCancel, onConfirm }) {
   </div>;
 }
 
+
+function ConfirmClearBasket({ onCancel, onConfirm }) {
+  const cancelRef = useRef(null);
+  useEffect(() => {
+    const focused = document.activeElement;
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    cancelRef.current?.focus();
+    const onKeyDown = (event) => { if (event.key === "Escape") onCancel(); };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = oldOverflow;
+      focused?.focus?.();
+    };
+  }, [onCancel]);
+  return <div className="pk-basket-confirm-backdrop" onMouseDown={(event) => {
+    if (event.target === event.currentTarget) onCancel();
+  }}>
+    <section role="alertdialog" aria-modal="true" aria-labelledby="pk-basket-clear-title" aria-describedby="pk-basket-clear-copy" className="pk-basket-confirm pk-basket-clear-confirm">
+      <div className="pk-basket-confirm-symbol" aria-hidden="true">×</div>
+      <h2 id="pk-basket-clear-title">Clear your basket?</h2>
+      <p id="pk-basket-clear-copy">All your dishes and customisations will be removed. You can always add them again.</p>
+      <div className="pk-basket-confirm-actions">
+        <button ref={cancelRef} className="pk-basket-cancel" type="button" onClick={onCancel}>Keep my basket</button>
+        <button className="pk-basket-confirm-remove" type="button" onClick={onConfirm}>Yes, clear basket</button>
+      </div>
+    </section>
+  </div>;
+}
+
 export default function Basket() {
   const {
     basketItems, demoCustomLines = {}, foodList = [], addToBasket, removeFromBasket,
     removeItemFromBasket, changeDemoCustomQuantity, removeDemoCustomLine,
-    addQuotedCustomLine, replaceQuotedCustomLine,
+    addQuotedCustomLine, replaceQuotedCustomLine, clearBasket,
   } = useContext(StoreContext);
   const navigate = useNavigate();
   const summary = buildBasketSummary(foodList, basketItems, demoCustomLines);
   const [removeTarget, setRemoveTarget] = useState(null);
+  const [clearPromptOpen, setClearPromptOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [feesOpen, setFeesOpen] = useState(false);
   const [feesPinned, setFeesPinned] = useState(false);
@@ -141,7 +173,13 @@ export default function Basket() {
 
   return <main className="pk-basket">
     <div className="pk-basket-eyebrow">YOUR CRAVINGS</div>
-    <div className="pk-basket-heading"><div><h1>Your basket.</h1><p>Everything you're craving, just how you like it.</p></div><span className="pk-basket-count">{summary.itemCount} item{summary.itemCount === 1 ? "" : "s"} · {summary.groups.length} restaurant{summary.groups.length === 1 ? "" : "s"}</span></div>
+    <div className="pk-basket-heading"><div><h1>Your basket.</h1><p>Everything you're craving, just how you like it.</p></div><div className="pk-basket-heading-tools">
+      <span className="pk-basket-count">{summary.itemCount} item{summary.itemCount === 1 ? "" : "s"} · {summary.groups.length} restaurant{summary.groups.length === 1 ? "" : "s"}</span>
+      <button className="pk-basket-clear-button" type="button" onClick={() => setClearPromptOpen(true)}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+        Clear basket
+      </button>
+    </div></div>
     <div className="pk-basket-steps" aria-label="Checkout progress"><strong><span>1</span> Basket</strong><i/><span><b>2</b> Checkout</span><i/><span><b>3</b> Confirmation</span></div>
     <div className="pk-basket-grid">
       <section className="pk-basket-restaurants" aria-label="Items by restaurant">
@@ -164,6 +202,10 @@ export default function Basket() {
         <button type="button" className="pk-basket-primary" onClick={() => navigate("/checkout")}>Go to checkout</button>
       </aside>
     </div>
+    {clearPromptOpen && <ConfirmClearBasket
+      onCancel={() => setClearPromptOpen(false)}
+      onConfirm={() => { clearBasket(); setClearPromptOpen(false); }}
+    />}
     {removeTarget && <ConfirmRemove line={removeTarget} onCancel={() => setRemoveTarget(null)} onConfirm={removeConfirmed}/>}
     {editing && <DishCustomisationModal key={editing.line.key} item={editing.item} initialSelection={editing.initialSelection} onClose={() => setEditing(null)} submitLabel="Save" onAddToBasket={saveEdit}/>}
   </main>;

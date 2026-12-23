@@ -4,7 +4,10 @@ import FoodCardIllustration from "./FoodCardIllustration";
 import { formatStartingPrice, getLowestPricedSize } from "../utils/itemStartingPrice";
 import "./DishCustomisationModal.css";
 
-const API_BASE = "https://cfg-group5-backend.onrender.com";
+
+const API_BASE = process.env.NODE_ENV === "development"
+  ? "http://localhost:3001"
+  : "https://cfg-group5-backend.onrender.com";
 const pounds = (value) => `£${Number(value).toFixed(2)}`;
 
 function selectionKey(itemId, sizeId, removalIds, extraIds, quantity) {

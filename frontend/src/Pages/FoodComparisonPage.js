@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ItemList from "../Components/ItemList";
 import FoodCardIllustration from "../Components/FoodCardIllustration";
 import DishDetailsModal from "../Components/DishDetailsModal";
@@ -17,7 +17,9 @@ import "./FoodComparisonPage.css";
 import "./RestaurantFilter.css";
 import "./CompactCravings.css";
 
-const API = "https://cfg-group5-backend.onrender.com/comparison-table-items";
+const API = process.env.NODE_ENV === "development"
+  ? "http://localhost:3001/comparison-table-items"
+  : "https://cfg-group5-backend.onrender.com/comparison-table-items";
 const MAX_DISTANCE_KM = 50;
 const MAX_COMPARISON_ITEMS = 3;
 const CRAVING_CATEGORIES = [
@@ -60,6 +62,9 @@ const titleCase = (value) => String(value).trim().replace(/\b\w/g, (letter) => l
 
 function FoodComparisonPage({ searchQuery, postcode, onBackToSearch, showdownRequested = false }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const clearedView = new URLSearchParams(location.search).get("cleared") === "1";
+  const [lastClearedPicks, setLastClearedPicks] = useState(null);
   const [menuItems, setMenuItems] = useState([]);
   const [activeQuery, setActiveQuery] = useState(String(searchQuery || "").trim());
   const [activePostcode, setActivePostcode] = useState(String(postcode || "").trim().toUpperCase());
@@ -85,13 +90,13 @@ function FoodComparisonPage({ searchQuery, postcode, onBackToSearch, showdownReq
   const { addToBasket, addQuotedCustomLine, showBasketToast, comparisonItems: selectedItems, setComparisonItems: setSelectedItems } = useContext(StoreContext);
 
   useEffect(() => {
-    if (showdownRequested && selectedItems.length < 2) {
+    if (showdownRequested && selectedItems.length < 2 && !clearedView) {
       navigate("/", { replace: true });
       setView("selection");
     } else {
       setView(showdownRequested ? "comparison" : "selection");
     }
-  }, [showdownRequested, selectedItems.length, navigate]);
+  }, [showdownRequested, selectedItems.length, clearedView, navigate]);
 
   // Home returns to the latest results, even after browsing the basket.
   useEffect(() => {
@@ -292,6 +297,19 @@ function FoodComparisonPage({ searchQuery, postcode, onBackToSearch, showdownReq
     setView("comparison");
     navigate("/?showdown=1");
     window.scrollTo?.({ top: 0, behavior: "smooth" });
+  };
+  const clearShowdown = () => {
+    if (!selectedItems.length) return;
+    setLastClearedPicks([...selectedItems]);
+    setSelectedItems([]);
+    navigate("/?showdown=1&cleared=1", { replace: true });
+    window.scrollTo?.({ top: 0, behavior: "smooth" });
+  };
+  const undoClearShowdown = () => {
+    if (!lastClearedPicks?.length) return;
+    setSelectedItems(lastClearedPicks);
+    setLastClearedPicks(null);
+    navigate("/?showdown=1", { replace: true });
   };
   const handleAddToBasket = () => {
     selectedItems.forEach((item) => addToBasket(item.itemID));
@@ -512,7 +530,13 @@ function FoodComparisonPage({ searchQuery, postcode, onBackToSearch, showdownReq
         <div className="pk-results-legacy-comparison">
           <div className="pk-results-legacy-inner">
             <button type="button" className="pk-results-comparison-back" onClick={() => { setView("selection"); navigate("/"); }}>← Change my picks</button>
-            <ComparisonTable items={selectedItems} onCustomiseDish={(item) => openCustomisation(item, "showdown")} />
+            <ComparisonTable
+              items={selectedItems}
+              onCustomiseDish={(item) => openCustomisation(item, "showdown")}
+              onClearShowdown={clearShowdown}
+              onUndoClear={lastClearedPicks?.length ? undoClearShowdown : null}
+              onChooseDishes={() => { setLastClearedPicks(null); navigate("/"); setView("selection"); }}
+            />
           </div>
         </div>
       )}

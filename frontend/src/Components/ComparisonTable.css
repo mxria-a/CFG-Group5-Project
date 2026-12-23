@@ -297,3 +297,16 @@
 .pk-showdown-add-all:hover { background:#ffe28b; }
 .pk-showdown-add-all:focus-visible { outline:3px solid #FFF3E6; outline-offset:3px; }
 @media(max-width:620px) { .pk-showdown-heading-row { align-items:flex-start; } }
+
+/* Clear Showdown, preserving the approved comparison layout. */
+.pk-showdown-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+.pk-showdown-clear { display:inline-flex; align-items:center; gap:7px; border:1px solid #75505a; background:transparent; color:#f0d6db; border-radius:10px; padding:10px 12px; font:750 12px var(--pk-body-font,system-ui); cursor:pointer; }
+.pk-showdown-clear svg { width:16px; height:16px; }
+.pk-showdown-clear:hover { color:#fff3e6; background:#302028; border-color:#bd7c8d; }
+.pk-showdown-empty { min-height:300px; text-align:center; border:1px solid #5e3c48; border-radius:17px; background:#24171c; padding:60px 20px; }
+.pk-showdown-empty h1 { font-size:clamp(25px,4vw,35px); margin:7px 0 12px; letter-spacing:-.025em; }
+.pk-showdown-empty p { max-width:420px; margin:0 auto 25px; color:#cdb7b0; }
+.pk-showdown-empty-star { color:#ffc93c; font-size:30px; }
+.pk-showdown-empty-choose { background:#ff5354; color:#24151b; border:0; padding:12px 20px; border-radius:10px; font-size:13px; font-weight:850; cursor:pointer; }
+.pk-showdown-undo { margin-left:9px; background:transparent; border:1px solid #855a69; padding:11px 17px; border-radius:10px; color:#fff3e6; font-size:13px; font-weight:800; cursor:pointer; }
+@media(max-width:620px) { .pk-showdown-toolbar { justify-content:flex-start; } }

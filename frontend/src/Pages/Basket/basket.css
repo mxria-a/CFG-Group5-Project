@@ -84,3 +84,19 @@
 @media(max-width:950px) { .pk-basket-grid { grid-template-columns:1fr; } .pk-basket-totals { position:static; } }
 @media(max-width:620px) { .pk-basket { padding:26px 16px 70px; } .pk-basket-heading { align-items:start; flex-direction:column; } .pk-basket-count { font-size:11px; } .pk-basket-steps { gap:8px; font-size:11px; } .pk-basket-steps i { width:15px; } .pk-basket-restaurant-header,.pk-basket-line { padding:17px; } .pk-basket-line { grid-template-columns:65px minmax(0,1fr); gap:12px; } .pk-basket-art { height:65px; width:65px; } .pk-basket-art .pk-food-art { width:61px; height:57px; } .pk-basket-description h3 { font-size:18px; margin-top:2px; } .pk-basket-line-right { grid-column:2; flex-direction:row; justify-content:space-between; align-items:center; width:100%; flex-wrap:wrap; gap:8px; } .pk-basket-line-price { font-size:20px; } .pk-basket-stepper { margin:0; } .pk-basket-unit-price { display:none; } .pk-basket-restaurant-header h2 { font-size:19px; } .pk-basket-totals { padding:21px 17px; } }
 @media(prefers-reduced-motion:reduce) { .pk-basket-confirm-backdrop { backdrop-filter:none; } }
+
+/* Keep checkout accessible before long restaurant lists. */
+.pk-basket-header-actions { display:flex; flex-direction:column; align-items:flex-end; gap:11px; }
+.pk-basket-top-checkout { min-height:43px; width:auto; min-width:183px; padding:10px 16px; }
+@media(max-width:620px) {
+  .pk-basket-header-actions { align-items:stretch; width:100%; flex-direction:row; justify-content:space-between; flex-wrap:wrap; }
+  .pk-basket-top-checkout { flex:1; }
+}
+
+/* Approved basket clearing control — subtle, with explicit confirmation. */
+.pk-basket-heading-tools { display:flex; align-items:center; justify-content:flex-end; gap:13px; flex-wrap:wrap; }
+.pk-basket-clear-button { display:inline-flex; align-items:center; gap:7px; border:1px solid #76515c; border-radius:9px; padding:8px 12px; background:transparent; color:#efd6db; font-weight:750; font-size:12px; line-height:1.3; }
+.pk-basket-clear-button:hover { border-color:#c88b99; color:#fff3e6; background:#302028; }
+.pk-basket-clear-button svg { width:16px; height:16px; flex-shrink:0; }
+.pk-basket-clear-confirm { max-width:440px; }
+@media (max-width:620px) { .pk-basket-heading-tools { justify-content:space-between; width:100%; } }
